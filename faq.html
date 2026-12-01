@@ -277,6 +277,7 @@ environments:</p>
 
 <span class="w">      </span><span class="c1"># Run one example before installing pytest packages and pandas</span>
 <span class="w">      </span><span class="c1"># to check if all dependencies are installed together with Mesh Python SDK pip package.</span>
+<span class="w">      </span><span class="c1"># Keep the pytest-asyncio and pytest-mock versions in sync with pyproject.toml</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Install and test Python SDK (Windows)</span>
 <span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
 <span class="w">          </span><span class="no">python -m pip install git+https://github.com/Volue-Public/energy-mesh-python@${{ github.ref }}</span>
@@ -295,6 +296,7 @@ environments:</p>
 
 <span class="w">      </span><span class="c1"># Run one example before installing pytest packages and pandas</span>
 <span class="w">      </span><span class="c1"># to check if all dependencies are installed together with Mesh Python SDK pip package.</span>
+<span class="w">      </span><span class="c1"># Keep the pytest-asyncio and pytest-mock versions in sync with pyproject.toml</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Install and test Python SDK (Ubuntu 22.04)</span>
 <span class="w">        </span><span class="nt">shell</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wsl-bash {0}</span>
 <span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
