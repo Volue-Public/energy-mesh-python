@@ -287,8 +287,11 @@ supported.</p></li>
 </section>
 <section id="changes">
 <h3>Changes<a class="headerlink" href="#changes" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p>TBA</p></li>
+<ul>
+<li><p><strong>Fixed:</strong> Installation failing with <cite>grpcio-tools</cite> 1.86.0 or newer. <a class="extlink-pull reference external" href="https://github.com/Volue-Public/energy-mesh-python/pull/669">[669]</a></p>
+<p>See the FAQ section:
+<a class="reference internal" href="faq.html#faq-setuptools-build-error"><span class="std std-ref">I get a ModuleNotFoundError: No module named ‘setuptools’ when installing volue.mesh</span></a>.</p>
+</li>
 </ul>
 </section>
 <section id="install-instructions">
@@ -301,7 +304,12 @@ supported.</p></li>
 </section>
 <section id="id1">
 <h2><a class="reference external" href="https://github.com/Volue-Public/energy-mesh-python/releases/tag/v1.18.0">Mesh Python SDK version 1.18.0</a><a class="headerlink" href="#id1" title="Link to this heading"></a></h2>
-<p>This is the current master version.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Installation of this and all older Mesh Python SDK versions may fail with
+<cite>grpcio-tools</cite> 1.86.0 or newer. Check the FAQ section:
+<a class="reference internal" href="faq.html#faq-setuptools-build-error"><span class="std std-ref">I get a ModuleNotFoundError: No module named ‘setuptools’ when installing volue.mesh</span></a>.</p>
+</div>
 <section id="id2">
 <h3>Compatible with<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
 <ul class="simple">

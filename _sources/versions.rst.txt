@@ -42,7 +42,10 @@ New features
 Changes
 ~~~~~~~~~~~~~~~~~~
 
-- TBA
+- **Fixed:** Installation failing with `grpcio-tools` 1.86.0 or newer. :pull:`669`
+
+  See the FAQ section:
+  :ref:`I get a ModuleNotFoundError: No module named 'setuptools' when installing volue.mesh <faq_setuptools_build_error>`.
 
 Install instructions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -57,7 +60,10 @@ See instructions at :ref:`Setup for users` and use the following:
 `Mesh Python SDK version 1.18.0 <https://github.com/Volue-Public/energy-mesh-python/releases/tag/v1.18.0>`_
 ***********************************************************************************************************
 
-This is the current master version.
+.. warning::
+    Installation of this and all older Mesh Python SDK versions may fail with
+    `grpcio-tools` 1.86.0 or newer. Check the FAQ section:
+    :ref:`I get a ModuleNotFoundError: No module named 'setuptools' when installing volue.mesh <faq_setuptools_build_error>`.
 
 Compatible with
 ~~~~~~~~~~~~~~~~~~
