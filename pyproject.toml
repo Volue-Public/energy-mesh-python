@@ -59,20 +59,25 @@ python-dateutil = "^2.8.2"
 # https://bugzilla.mozilla.org/show_bug.cgi?id=1857492
 six = "^1.16.0"
 
+# Development dependencies specify only a minimum version by default, so the
+# development environment and CI use the latest releases. An exact version is
+# used only where there is a specific reason for it, stated next to the pin.
 [tool.poetry.group.dev.dependencies]
-grpcio-tools = ">=1.37.0"
 Sphinx = ">=8.2"
 sphinx-rtd-theme = ">=3.1.0"
-rtd = "^1.2.3"
-flake8 = "^3.9.2"
 pytest = ">=9.1.1"
+# Exact: a new release may require changes in our tests, see PR #657.
+# Keep in sync with .github/workflows/usage.yml
 pytest-asyncio = "1.4.1"
 pytest-cov = ">=6.0"
+# Exact: pytest plugin, new releases may contain breaking changes.
+# Keep in sync with .github/workflows/usage.yml
 pytest-mock = "3.15.1"
 pandas = ">=1.3.4"
 sphinx_copybutton = ">=0.4.0"
-pylint = ">=4.0.4"
-black = ">=26.10.1"
+# Exact: formatting differs between Black versions.
+# Keep in sync with the `psf/black` action in .github/workflows/lint.yml
+black = "26.10.1"
 # Transitive dependency of Sphinx (via requests)
 certifi = ">=2026.10.19"
 
