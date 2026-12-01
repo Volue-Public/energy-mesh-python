@@ -243,6 +243,13 @@ To make sure this does not happen we use the following strategy:
 - `grpcio-tools`, used only for building the package, is pinned to an **exact**
   version. This makes the generated sources the same no matter when and where
   the package is built.
+- `poetry-core`, used only for building the package, is also pinned to an
+  **exact** version. It decides which files are packaged and what metadata the
+  package gets.
+- Dependencies of `grpcio-tools` (`grpcio`, `protobuf` and `setuptools`) are
+  **not pinned** in the build environment, pip installs their latest allowed
+  versions. They are not used when generating the sources, because
+  `grpcio-tools` contains its own copy of the protobuf compiler.
 - `grpcio` and `protobuf`, used when running the package, have **lower bounds**
   equal to the versions the pinned `grpcio-tools` generates the sources for.
   When installing `volue.mesh`, pip upgrades those packages if needed or
