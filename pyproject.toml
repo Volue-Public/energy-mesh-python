@@ -75,7 +75,6 @@ pylint = ">=4.0.4"
 black = ">=26.10.1"
 # Transitive dependency of Sphinx (via requests)
 certifi = ">=2026.10.19"
-setuptools = ">=84.1.0"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
