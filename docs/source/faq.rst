@@ -65,6 +65,49 @@ them manually instead.
 
 See :issue:`526` for more information.
 
+
+.. _faq_setuptools_build_error:
+
+I get a ModuleNotFoundError: No module named 'setuptools' when installing `volue.mesh`.
+***************************************************************************************
+
+When trying to install the Mesh Python SDK you might get an error like this:
+
+::
+
+    File "...\build.py", line 3, in <module>
+      import grpc_tools.command
+    File "...\site-packages\grpc_tools\command.py", line 20, in <module>
+      import setuptools
+    ModuleNotFoundError: No module named 'setuptools'
+    ...
+    ERROR: Failed building wheel for volue.mesh
+
+All Mesh Python SDK versions up to 1.18.0 (inclusive) are affected by this
+issue.
+
+The Mesh Python SDK generates its gRPC sources during installation using
+`grpcio-tools`. We didn't declare `setuptools` explicitly as a build dependency
+and relied on it being installed as a transitive dependency of `grpcio-tools`.
+Starting from version 1.86.0 `grpcio-tools` no longer depends on `setuptools`,
+but the `grpcio-tools` module used by our build script still imports it.
+
+This issue is fixed in Mesh Python SDK 1.19.0, where the build no longer needs
+`setuptools`. Users that need to install an older Mesh Python SDK version
+should run the following:
+
+.. code-block:: bash
+
+   # Generally we recommend to run this in virtual environment
+   python -m pip install "poetry-core>=1.8.5,<2.0.0" grpcio-tools setuptools
+   # Replace <YOUR_MESH_PYTHON_SDK_VERSION_HERE> with the version you want to install
+   python -m pip install --no-build-isolation git+https://github.com/Volue-Public/energy-mesh-python@<YOUR_MESH_PYTHON_SDK_VERSION_HERE>
+
+Here we use the `--no-build-isolation` flag to prevent pip from automatically
+installing any dependencies in an isolated build environment, and we install
+them manually instead, together with `setuptools`.
+
+
 I get a RESOURCE_EXHAUSTED gRPC error.
 **************************************
 
