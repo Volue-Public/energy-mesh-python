@@ -47,6 +47,11 @@ Changes
   See the FAQ section:
   :ref:`I get a ModuleNotFoundError: No module named 'setuptools' when installing volue.mesh <faq_setuptools_build_error>`.
 
+- Minimum required versions of `grpcio` and `protobuf` are now 1.84.2 and
+  7.35.1. :pull:`672`
+
+  See :ref:`Dependency pinning strategy`.
+
 Install instructions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
