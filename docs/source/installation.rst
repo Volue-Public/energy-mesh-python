@@ -222,6 +222,61 @@ No additional dependencies should be needed after running the pip install.
 
 .. _Poetry: https://python-poetry.org/docs/
 
+.. _Dependency pinning strategy:
+
+Pinning strategy
+^^^^^^^^^^^^^^^^
+
+The Mesh Python SDK communicates with the Mesh server using gRPC. The gRPC and
+protobuf Python sources (`*_pb2_grpc.py` and `*_pb2.py` files) are generated
+from the `.proto` files with `grpcio-tools` when the `volue.mesh` package is
+built.
+
+The generated sources check the versions of the `grpcio` and `protobuf`
+packages installed in your environment and refuse to work if any of them is
+**older** than the version the sources were generated for. For example::
+
+    RuntimeError: The grpc package installed is at version 1.85.1, but the generated code in volue/mesh/proto/auth/v1alpha/auth_pb2_grpc.py depends on grpcio>=1.86.0.
+
+To make sure this does not happen we use the following strategy:
+
+- `grpcio-tools`, used only for building the package, is pinned to an **exact**
+  version. This makes the generated sources the same no matter when and where
+  the package is built.
+- `poetry-core`, used only for building the package, is also pinned to an
+  **exact** version. It decides which files are packaged and what metadata the
+  package gets.
+- Dependencies of `grpcio-tools` (`grpcio`, `protobuf` and `setuptools`) are
+  **not pinned** in the build environment, pip installs their latest allowed
+  versions. They are not used when generating the sources, because
+  `grpcio-tools` contains its own copy of the protobuf compiler.
+- `grpcio` and `protobuf`, used when running the package, have **lower bounds**
+  equal to the versions the pinned `grpcio-tools` generates the sources for.
+  When installing `volue.mesh`, pip upgrades those packages if needed or
+  reports a conflict if some other package in your environment does not allow
+  it.
+- There are **no upper bounds** on `grpcio` and `protobuf`, so you can upgrade
+  them without waiting for a new Mesh Python SDK release, e.g. to get security
+  fixes.
+
+.. note::
+    Mesh Python SDK versions up to 1.18.0 (inclusive) generate the sources
+    with the latest `grpcio-tools` version available at installation time.
+    The declared lower bounds of `grpcio` and `protobuf` are therefore not
+    enough. If you get an error like the one above, upgrade the reported
+    package, e.g.::
+
+        python -m pip install --upgrade grpcio protobuf
+
+The pinned `grpcio-tools` version is chosen from the oldest minor release that
+supports all Python versions supported by the Mesh Python SDK. From that minor
+release we take the latest patch release available at the time of changing the
+pin.
+
+The pin is not updated proactively when newer `grpcio-tools` versions are
+released. It is changed only when needed, e.g. to support a new Python
+version, and always together with the `grpcio` and `protobuf` lower bounds.
+
 .. _Version compatibility:
 
 Version compatibility

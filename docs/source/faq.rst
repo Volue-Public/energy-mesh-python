@@ -99,7 +99,7 @@ should run the following:
 .. code-block:: bash
 
    # Generally we recommend to run this in virtual environment
-   python -m pip install "poetry-core>=1.8.5,<2.0.0" grpcio-tools setuptools
+   python -m pip install poetry-core==1.9.1 grpcio-tools setuptools
    # Replace <YOUR_MESH_PYTHON_SDK_VERSION_HERE> with the version you want to install
    python -m pip install --no-build-isolation git+https://github.com/Volue-Public/energy-mesh-python@<YOUR_MESH_PYTHON_SDK_VERSION_HERE>
 
