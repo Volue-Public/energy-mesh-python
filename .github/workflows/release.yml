@@ -1,0 +1,162 @@
+name: Release
+
+# Builds the Mesh Python SDK wheel, verifies it and attaches it to the GitHub
+# release. For pull requests the wheel is only built and verified.
+
+on:
+  release:
+    types: [published]
+  pull_request:
+    branches: [master]
+    paths:
+      - .github/workflows/release.yml
+      - build.py
+      - pyproject.toml
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.13"
+
+      # The build dependencies, including the pinned `grpcio-tools` used for
+      # generating the gRPC and protobuf sources, are taken from
+      # `[build-system]` in pyproject.toml.
+      - name: Build wheel
+        run: python -m pip wheel . --no-deps --wheel-dir dist
+
+      # Poetry marks wheels of projects with a build script as specific to the
+      # Python version and platform they were built on. Our build script only
+      # generates Python sources, so the wheel works on every platform.
+      - name: Mark wheel as pure Python
+        run: |
+          python -m pip install wheel==0.48.0
+          python -m wheel tags --python-tag py3 --abi-tag none --platform-tag any --remove dist/*.whl
+          ls dist
+
+      - name: Check that wheel version matches the release tag
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          expected="dist/volue_mesh-${RELEASE_TAG#v}-py3-none-any.whl"
+          if [ ! -f "$expected" ]; then
+            echo "::error::Expected $expected, but built: $(ls dist)"
+            exit 1
+          fi
+
+      # Added to the release notes, the dependencies are read from the built wheel.
+      - name: Create build information
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          wheel=$(ls dist/*.whl)
+          python -m zipfile -e "$wheel" unpacked
+          {
+            echo "## Wheel"
+            echo
+            if [ -n "$RELEASE_TAG" ]; then
+              echo '```'
+              echo "python -m pip install https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/$(basename "$wheel")"
+              echo '```'
+              echo
+            fi
+            echo "Dependencies:"
+            grep -oP '^Requires-Dist: \K.+' unpacked/*.dist-info/METADATA | sed 's/.*/- `&`/'
+          } | tee build-info.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel
+          path: |
+            dist/*.whl
+            build-info.md
+          if-no-files-found: error
+
+  # Install the wheel on all supported Python versions and run the tests that
+  # do not require a Mesh server.
+  verify:
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-2025, ubuntu-latest]
+        python-version: [3.11, 3.12, 3.13, 3.14, 3.15]
+      fail-fast: false
+    timeout-minutes: 30
+
+    steps:
+      # Only for the tests, the package is installed from the wheel.
+      # The checked out sources do not contain the generated gRPC and protobuf
+      # sources, so the tests can pass only when using the installed wheel.
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel
+          path: wheel
+
+      # Needed for building the `kerberos` dependency.
+      - name: Install Kerberos development files
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libkrb5-dev gcc
+
+      - name: Install wheel
+        run: |
+          python -m pip install wheel/dist/*.whl
+          python -m pip check
+
+      # Keep the pytest-asyncio and pytest-mock versions in sync with pyproject.toml
+      - name: Run tests
+        run: |
+          python -m pip install pytest pytest-asyncio==1.4.1 pandas pytest-mock==3.15.1
+          python -m pytest ./src/volue/mesh/tests -m "unittest"
+
+  publish:
+    if: github.event_name == 'release'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel
+          path: wheel
+
+      # An already uploaded wheel is never replaced, the upload fails instead.
+      - name: Upload wheel to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" wheel/dist/*.whl
+
+      - name: Add build information to the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release view "$RELEASE_TAG" --json body --jq .body > notes.md
+          echo >> notes.md
+          cat wheel/build-info.md >> notes.md
+          gh release edit "$RELEASE_TAG" --notes-file notes.md
