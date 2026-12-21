@@ -119,8 +119,9 @@ def test_list_models(session):
     Check that `list_models` list all existing models.
     """
     models = session.list_models()
-    expected = ["SimpleThermalTestModel", "Utility"]
-    model_names = [model.name for model in models]
+    expected = ["SimpleThermalTestModel"]
+    # Mesh versions before 2.24 also create an unused `Utility` model.
+    model_names = [model.name for model in models if model.name != "Utility"]
 
     # there is no guarantee of order of the returned models
     assert sorted(model_names) == expected
